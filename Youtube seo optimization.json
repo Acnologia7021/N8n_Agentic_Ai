@@ -1,0 +1,271 @@
+{
+  "name": "Youtube seo optimization",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Youtube Vdeo url",
+        "formDescription": "Well get back soon",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Url",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "62102fe9-819d-4625-96d5-4753bcabab09",
+      "name": "On form submission",
+      "webhookId": "807c84c7-3dc5-4739-9cef-3f0e7a4e8c25"
+    },
+    {
+      "parameters": {
+        "resource": "video",
+        "operation": "update",
+        "videoId": "={{ $json.output.videoId }}",
+        "title": "={{ $json.output.title }}",
+        "regionCode": "IN",
+        "categoryId": "1",
+        "updateFields": {
+          "description": "={{ $json.output.description }}"
+        }
+      },
+      "type": "n8n-nodes-base.youTube",
+      "typeVersion": 1,
+      "position": [
+        1280,
+        -40
+      ],
+      "id": "981787eb-6519-4362-88dd-b3c2f5ab1c48",
+      "name": "Update a video",
+      "credentials": {
+        "youTubeOAuth2Api": {
+          "id": "psQZyBwL8uWpwtwk",
+          "name": "YouTube account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "for (const item of $input.all()) {\n  const url = item.json.Url;\n\n  let videoId = null;\n\n  if (url.includes(\"youtu.be/\")) {\n    videoId = url.split(\"youtu.be/\")[1].split(\"?\")[0];\n  } else if (url.includes(\"youtube.com/watch\")) {\n    const match = url.match(/v=([^&]+)/);\n    if (match) {\n      videoId = match[1];\n    }\n  } else if (url.includes(\"youtube.com/shorts/\")) {\n    videoId = url.split(\"youtube.com/shorts/\")[1].split(\"?\")[0];\n  }\n\n  item.json.videoId = videoId;\n}\n\nreturn $input.all();\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ],
+      "id": "0bd6dc24-d486-4713-9c2b-db71b3ada31b",
+      "name": "Code"
+    },
+    {
+      "parameters": {
+        "resource": "video",
+        "operation": "get",
+        "videoId": "={{ $json.videoId }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.youTube",
+      "typeVersion": 1,
+      "position": [
+        440,
+        0
+      ],
+      "id": "6ed2c758-4126-494e-ac5f-6bf2ec0cda90",
+      "name": "Get a video",
+      "credentials": {
+        "youTubeOAuth2Api": {
+          "id": "psQZyBwL8uWpwtwk",
+          "name": "YouTube account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const output = [];\n\nfor (const item of $input.all()) {\n  const statistics = item.json.statistics || {};\n  const status = item.json.status || {};\n  const player = item.json.player || {};\n  const topicDetails = item.json.topicDetails || {};\n  const snippet = item.json.snippet || {};\n\n  output.push({\n    videoId: item.json.id || null,\n    title: snippet.title || \"\",\n    description: snippet.description || \"\",\n    viewCount: statistics.viewCount || \"0\",\n    likeCount: statistics.likeCount || \"0\",\n    commentCount: statistics.commentCount || \"0\",\n    privacyStatus: status.privacyStatus || null,\n    license: status.license || null,\n    embeddable: status.embeddable || false,\n    madeForKids: status.madeForKids || false,\n    topicCategories: topicDetails.topicCategories || [],\n    embedHtml: player.embedHtml || null\n  });\n}\n\nreturn output.map(data => ({ json: data }));\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        0
+      ],
+      "id": "94562245-09f3-49a2-8a45-0fe4f48520b6",
+      "name": "Code1"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.videoId }}{{ $json.title }}{{ $json.description }}{{ $json.viewCount }}{{ $json.likeCount }}{{ $json.privacyStatus }}{{ $json.license }}{{ $json.license }}{{ $json.embeddable }}{{ $json.madeForKids }}{{ $json.topicCategories }}{{ $json.embedHtml }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "You are a YouTube SEO expert. You will be given a `videoId`, `title`, and `description`. Return ONLY valid JSON with 3 fields: `videoId`, `title`, and `description`. \n\nThe `title` must be:\n- Less than 60 characters\n- Include 1–2 strong keywords\n- Written to maximize YouTube CTR (click-through rate)\n\nThe `description` must:\n- Start with a hook and keyword in the first 100 characters\n- Preserve original timestamps, credits, links, and hashtags\n- Add a call to action at the end\n\n⚠️ Do NOT add any commentary, explanation, markdown, or formatting.  \nReturn JSON only, like this:\n{\n  \"videoId\": \"I_AtZ8Z_YfM\",\n  \"title\": \"OPTIMIZED_TITLE_HERE\",\n  \"description\": \"OPTIMIZED_DESCRIPTION_HERE\"\n}\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2,
+      "position": [
+        880,
+        0
+      ],
+      "id": "f5e69f0d-4de9-4550-8cd5-a116f872a48d",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"videoId\": \"I_AtZ8Z_YfM\",\n  \"title\": \"OPTIMIZED_TITLE_HERE\",\n  \"description\": \"OPTIMIZED_DESCRIPTION_HERE\"\n}\n"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        1040,
+        220
+      ],
+      "id": "8c29f5d3-862c-420b-a549-5e2214e3d881",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-2.5-pro",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        760,
+        200
+      ],
+      "id": "aab497c2-f097-490a-81ec-ad5285fcd9e4",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "Wtiy2YgfEZR7iuQG",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $json.title }}{{ $json.description }}{{ $json.viewCount }}{{ $json.likeCount }}{{ $json.privacyStatus }}{{ $json.license }}{{ $json.license }}{{ $json.embeddable }}{{ $json.madeForKids }}{{ $json.topicCategories }}{{ $json.embedHtml }}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        940,
+        220
+      ],
+      "id": "43ce24df-1abb-45c6-b6e4-5ed07e5bbec0",
+      "name": "Simple Memory"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code": {
+      "main": [
+        [
+          {
+            "node": "Get a video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get a video": {
+      "main": [
+        [
+          {
+            "node": "Code1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code1": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Update a video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "7027da72-8202-48f8-87f3-fd48b83f955a",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "5394a98d5ec9d0015edf520640a1b149768ac34904550d2a8666911bcbf5ad80"
+  },
+  "id": "2WF4MfxvXuq6DBAX",
+  "tags": []
+}

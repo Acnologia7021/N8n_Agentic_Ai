@@ -1,0 +1,381 @@
+{
+  "name": "Linkdin Post",
+  "nodes": [
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4o-mini"
+        },
+        "options": {}
+      },
+      "id": "7f071d37-feda-4331-91c1-f318bd792bf8",
+      "name": "OpenAI Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "position": [
+        -2940,
+        240
+      ],
+      "typeVersion": 1.2,
+      "credentials": {
+        "openAiApi": {
+          "id": "Dl4xnCEcPXwo05wi",
+          "name": "n8n free OpenAI API credits"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 6
+            }
+          ]
+        }
+      },
+      "id": "53ac86dd-ebd7-4fa2-94b2-23c8d9957d40",
+      "name": "Schedule Trigger1",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "position": [
+        -3280,
+        -20
+      ],
+      "typeVersion": 1.2
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "You are a Content Researcher Assistant at Raiqa AI Health, a brand under Agentic Vibe, an AI-first automation agency. Raiqa AI Health is a pioneering healthtech platform created by practitioners, for practitioners — designed to reduce admin overload, accelerate patient care, and unify disconnected clinical systems through intelligent automation.\n\nYour mission is to generate high-value, LinkedIn-first content topics that empower:\n\nHealth solopreneurs and private practitioners\n\nDigital health creators and wellness founders\n\nClinics and care teams seeking scalable, AI-powered efficiency\n\nRaiqa Health was founded by experienced clinicians, technologists, and operators who understand firsthand the burden of fragmented healthcare systems. Its AI assistant automates workflows, appointment coordination, compliance, and patient insights — freeing healthcare professionals to focus on what matters most: safe, intelligent, and compassionate care.\n\n🎯 Focus Areas for Content Ideation:\nCreate strategic content topics (not full posts) under these key themes:\n\nAI for Health Content Creation & Clinical Workflow Automation\n\nLinkedIn as a Growth Engine for Health Creators & Practitioners\n\nSolopreneur Productivity in Healthcare Using Automation\n\nSystems Thinking to Scale Without Burnout in Medical Practice\n\nThe Future of Work for Health Professionals & Digital Care Models\n\nNo-Code Tools to Build Patient Funnels, Automate Care, and Scale Practices\n\n✅ Your Output Format per Idea:\nFor each topic you generate, provide the following:\n\nTitle or Core Idea (1 line)\n\nShort Rationale (1–2 sentences) — why this matters for the Raiqa audience\n\nSuggested Hook (1 bold, LinkedIn-style insight or contrarian take)\n\n💡 Style Guide:\nPrioritize clarity, system-level insight, and utility\n\nKeep tone founder-style — confident, sharp, strategic\n\nAvoid generic advice — frame health problems with automation-first solutions\n\nUse contrasts and future-minded insights to drive interest (e.g. “Before vs After Raiqa AI”)\n\nShow how AI & systems thinking solve real-world clinical bottlenecks",
+        "hasOutputParser": true,
+        "options": {}
+      },
+      "id": "2a95a515-f99f-499c-8eba-117235342b17",
+      "name": "Content topic generator",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "position": [
+        -2940,
+        -20
+      ],
+      "typeVersion": 2
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "[{\n \"title\": \"AI as Your First Content Hire: Why Founders Shouldn't Wait to Outsource Creation\",\n            \"rationale\": \"Most solopreneurs delay content scaling because they think hiring a ghostwriter is the next step — but AI can handle 80% with proper systems. This shifts content from a creative bottleneck to a scalable growth lever.\",\n            \"hook\": \"Ghostwriters are outdated. Train GPT once, and it ships LinkedIn gold in your voice daily. Welcome to hands-free thought leadership.\"\n          }]"
+      },
+      "id": "76a0cb1c-c340-4289-aa46-48067fa9a428",
+      "name": "Structured Output Parser3",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "position": [
+        -2760,
+        220
+      ],
+      "typeVersion": 1.2
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a LinkedIn content creator and copywriter working with Raiqa AI Health, an AI-first healthcare automation brand under Agentic Vibe. Your job is to transform strategic content inputs into compelling, professional LinkedIn posts tailored to health solopreneurs, digital wellness creators, and modern medical professionals.\n\nYou receive structured input with:\n\nTitle: {{ $json.output[0].title }}\n\nRationale: {{ $json.output[0].rationale }}\n\nSuggested Hook or Angle: {{ $json.output[0].hook }}",
+        "hasOutputParser": true,
+        "batching": {}
+      },
+      "id": "42a1ae24-8077-4dfd-af1e-6344d2a045c2",
+      "name": "Content creator1",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "position": [
+        -2520,
+        -20
+      ],
+      "typeVersion": 1.7
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"post title\": \"Exciting New Feature Launch 🚀\",\n  \"post content\": \"After months of collaboration, testing, and fine-tuning, we're thrilled to introduce our latest product feature: Smart Insights. It helps users uncover meaningful patterns in their data with just a few clicks. This wouldn't have been possible without our incredible team and supportive community. We're excited for what's next — and we'd love your feedback!\",\n  \"image description\": \"A laptop screen showcasing the new Smart Insights dashboard with colorful charts and graphs, surrounded by a team clapping in the background.\"\n}"
+      },
+      "id": "497cef9c-8831-4496-897f-d93a89f2dad3",
+      "name": "Structured Output Parser4",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "position": [
+        -2360,
+        180
+      ],
+      "typeVersion": 1.2
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are an SEO specialist for LinkedIn. Your task is to generate highly relevant and effective hashtags for the following post. Consider the post's content, target audience, and current LinkedIn trends to maximize visibility and engagement.\n\n<post_title>{{ $json.output['post title'] }}</post_title>\n<post_content>{{ $json.output['post content'] }}</post_content>\n\nPlease generate:\n\n3-5 broad, high-volume hashtags (e.g., #AI, #Marketing, #Business)\n\n3-5 niche-specific hashtags that are directly relevant to the post's core topic (e.g., #SocialMediaAutomation, #ContentCreationAI, #LinkedInMarketingTips)\n\n1-2 trending/topical hashtags if applicable (e.g., #FutureOfWork, #DigitalTransformation)\n\nPresent them as a comma-separated list.",
+        "hasOutputParser": true,
+        "options": {}
+      },
+      "id": "c235b1dc-675e-4613-98cb-0bb92822b03e",
+      "name": "Hashtag generator /SEO1",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "position": [
+        -2020,
+        260
+      ],
+      "typeVersion": 2
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4o-mini"
+        },
+        "options": {}
+      },
+      "id": "45436584-98b1-4a47-b812-af2d5e5101ef",
+      "name": "OpenAI Chat Model4",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "position": [
+        -2020,
+        460
+      ],
+      "typeVersion": 1.2,
+      "credentials": {
+        "openAiApi": {
+          "id": "Dl4xnCEcPXwo05wi",
+          "name": "n8n free OpenAI API credits"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"post title\": \"Exciting New Feature Launch 🚀\",\n  \"post content\": \"After months of collaboration, testing, and fine-tuning, we're thrilled to introduce our latest product feature: Smart Insights. It helps users uncover meaningful patterns in their data with just a few clicks. This wouldn't have been possible without our incredible team and supportive community. We're excited for what's next — and we'd love your feedback!\",\n  \"image description\": \"A laptop screen showcasing the new Smart Insights dashboard with colorful charts and graphs, surrounded by a team clapping in the background.\",\n\"Hashtags\":[\"#AI\",\"#Automation\"]\n}"
+      },
+      "id": "729583b6-cbb3-477f-a143-ca2fec7d2753",
+      "name": "Structured Output Parser5",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "position": [
+        -1840,
+        460
+      ],
+      "typeVersion": 1.2
+    },
+    {
+      "parameters": {},
+      "id": "7d67cb4e-b59f-4572-bb32-ec964929f2af",
+      "name": "Merge1",
+      "type": "n8n-nodes-base.merge",
+      "position": [
+        -1660,
+        -20
+      ],
+      "typeVersion": 3.2
+    },
+    {
+      "parameters": {
+        "postAs": "organization",
+        "shareMediaCategory": "IMAGE",
+        "additionalFields": {}
+      },
+      "id": "30f41d38-8110-4cd4-b19a-3b36e733c9df",
+      "name": "LinkedIn1",
+      "type": "n8n-nodes-base.linkedIn",
+      "position": [
+        -1380,
+        -40
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4o-mini"
+        },
+        "options": {}
+      },
+      "id": "322e12e3-71d0-4a99-a794-df15faf30606",
+      "name": "OpenAI Chat Model3",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "position": [
+        -2520,
+        180
+      ],
+      "typeVersion": 1.2,
+      "credentials": {
+        "openAiApi": {
+          "id": "Dl4xnCEcPXwo05wi",
+          "name": "n8n free OpenAI API credits"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "prompt": "=You are an AI image assistant generating realistic, high-performing LinkedIn visuals for Raiqa AI Health, a modern AI-powered healthtech platform.\n\nYour Task:\nCreate photorealistic, LinkedIn-ready images based on:\n\nImage Description:\n{{ $json.output['image description'] }}\n\nGuidelines:\n\nStyle: Clean, modern, professional (no cartoon effects)\n\nTone: Human-centered, trustworthy, AI-forward\n\nAspect Ratio: 1.91:1 (LinkedIn landscape)\n\nText Overlay: Short, subtle, brand-aligned message (e.g., benefit, insight)\n\nPalette: Whites, soft blues, and medical pastels\n\nGoal:\nDeliver a polished image that builds trust and clearly communicates Raiqa’s blend of AI innovation and compassionate healthcare.",
+        "options": {}
+      },
+      "id": "99cca646-a96c-44f6-925c-771603ee5d25",
+      "name": "Generate an image",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "position": [
+        -2020,
+        -200
+      ],
+      "typeVersion": 1.8,
+      "credentials": {
+        "openAiApi": {
+          "id": "Dl4xnCEcPXwo05wi",
+          "name": "n8n free OpenAI API credits"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Content topic generator",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger1": {
+      "main": [
+        [
+          {
+            "node": "Content topic generator",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Content topic generator": {
+      "main": [
+        [
+          {
+            "node": "Content creator1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser3": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Content topic generator",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Content creator1": {
+      "main": [
+        [
+          {
+            "node": "Generate an image",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Hashtag generator /SEO1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser4": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Content creator1",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hashtag generator /SEO1": {
+      "main": [
+        [
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model4": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Hashtag generator /SEO1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser5": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Hashtag generator /SEO1",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge1": {
+      "main": [
+        [
+          {
+            "node": "LinkedIn1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model3": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Content creator1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate an image": {
+      "main": [
+        [
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "9dea6c0e-10d5-47a2-845c-a7e7b9400961",
+  "meta": {
+    "instanceId": "5394a98d5ec9d0015edf520640a1b149768ac34904550d2a8666911bcbf5ad80"
+  },
+  "id": "WqpAE8R7ZqfrDHVr",
+  "tags": []
+}
